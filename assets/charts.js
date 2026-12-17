@@ -60,7 +60,7 @@ function dayBars(id,vals,o){
   el('text',{x:W-m.r,y:Y(o.goal)-6,'text-anchor':'end',class:'lbl'},svg).textContent=o.goalLbl;
 }
 
-// Универсальные столбики: items = [{v, label, tip, color:'--s1', inc:true}]
+// Универсальные столбики: items = [{v, label, tip, color:'--s1', inc:true, mark:true, bg:true}]
 function bars(id,items,o){
   const box=document.getElementById(id);box.innerHTML='';
   const W=o.w||1000,H=o.h||240,m={t:18,r:o.goal!=null?58:12,b:26,l:44};
@@ -74,6 +74,7 @@ function bars(id,items,o){
   items.forEach((it,i)=>{
     const gap=Math.min(bw*.25,8),x=m.l+i*bw+gap/2,w=Math.max(bw-gap,1),y=Y(Math.max(it.v,o.y0)),r=Math.min(3,w/2);
     const h=Y(o.y0)-y;
+    if(it.bg)el('rect',{x:m.l+i*bw,y:m.t,width:bw,height:H-m.t-m.b,fill:css('--s3'),opacity:.12},svg);
     if(h>0.5)el('path',{d:`M${x},${Y(o.y0)}V${y+r}a${r},${r} 0 0 1 ${r},-${r}h${w-2*r}a${r},${r} 0 0 1 ${r},${r}V${Y(o.y0)}Z`,fill:it.inc?`url(#${id2})`:css(it.color||'--s1'),stroke:it.inc?css('--ink3'):'none','stroke-width':it.inc?1:0},svg);
     if(it.mark)el('circle',{cx:x+w/2,cy:Y(o.y0)+7,r:2.5,fill:css('--ink')},svg);
     if(o.valueLabels&&it.v>0)el('text',{x:x+w/2,y:y-6,'text-anchor':'middle',class:'lbl'},svg).textContent=o.valueLabels(it.v);
@@ -90,3 +91,7 @@ const WD=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
 const mlabel=ym=>MONTHS[+ym.slice(5,7)-1]+' ’'+ym.slice(2,4);
 const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:0;
 const wday=iso=>(new Date(iso+'T12:00:00').getDay()+6)%7;
+
+// Отпуск: дни, когда питание не записывалось
+const TRIPS=[['2026-11-24','2026-12-06','отпуск']];
+const trip=iso=>TRIPS.find(t=>iso>=t[0]&&iso<=t[1]);

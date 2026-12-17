@@ -14,7 +14,7 @@
 <div class="wrap">
   <div class="topbar">
     <a class="brand" href="./">Трекер тела</a>
-    <nav class="tabs" aria-label="Разделы"><a href="./">Главная</a><a href="food.html" aria-current="page">Питание</a><a href="steps.html">Шаги и активность</a></nav>
+    <nav class="tabs" aria-label="Разделы"><a href="./">Главная</a><a href="food.html" aria-current="page">Питание</a><a href="steps.html">Шаги и активность</a><a href="sleep.html">Сон</a></nav>
   </div>
 
   <header>
@@ -31,7 +31,7 @@
       <button type="button" data-p="90" aria-pressed="false">90 дней</button>
       <button type="button" data-p="30" aria-pressed="false">30 дней</button>
     </div>
-    <span class="note" style="margin:0;font-size:12.5px;color:var(--ink3)">Средние — по полностью записанным дням (≥800 ккал)</span>
+    <span class="note" style="margin:0;font-size:12.5px;color:var(--ink3)">Средние — по полностью записанным дням (≥800 ккал). Дни отпуска не учитываются.</span>
   </div>
 
   <section class="kpis" id="kpis" aria-label="Итоги периода"></section>
@@ -57,7 +57,7 @@
 
   <section class="panel">
     <div class="ctl">
-      <div><h2>По дням</h2><p class="note" style="margin:0">Штриховка — день записан не полностью (меньше 800 ккал).</p></div>
+      <div><h2>По дням</h2><p class="note" style="margin:0">Штриховка — день записан не полностью (меньше 800 ккал). Фиолетовый фон — отпуск, калории не считались.</p></div>
       <label style="font-size:13px;color:var(--ink2)">Месяц <select id="monthSel"></select></label>
     </div>
     <div class="chart" id="cDays"></div>
@@ -74,7 +74,7 @@
   </section>
 
   <section class="panel">
-    <h2>Что видно за 18 месяцев</h2>
+    <h2>Что видно за 20 месяцев</h2>
     <ul class="insights" style="margin-top:10px">
       <li><b>Калорийность стабильная:</b> в среднем ~1600 ккал почти каждый месяц. Сильно отличаются только июль–август 2026 (~1760).</li>
       <li><b>У двух плато разные причины.</b> Летом 2026 — калории: ~1740 ккал при полном дневнике. Зимой 2025–26 — пробелы: записано меньше половины дней (37 из 84), а в феврале было и меньше всего шагов.</li>
@@ -123,9 +123,8 @@ function inPeriod(r){
   const n=+P;const from=new Date(toD(last));from.setDate(from.getDate()-n+1);return r.d>=iso(from);
 }
 function calDays(rows){if(!rows.length)return 0;
-  if(P==='30'||P==='90')return +P;
   const a=P==='2025'?'2025-04-01':P==='2026'?'2026-01-01':first;const b=P==='2025'?'2025-12-31':last;
-  return Math.round((toD(b)-toD(a))/864e5)+1}
+  let n=0;for(const d=toD(P==='30'||P==='90'?iso(new Date(+toD(last)-(+P-1)*864e5)):a);d<=toD(b);d.setDate(d.getDate()+1))if(!trip(iso(d)))n++;return n}
 function kpi(label,val,unit,sub){return `<div class="kpi"><span class="eyebrow">${label}</span><span class="v">${val}<small>${unit}</small></span><span class="d">${sub}</span></div>`}
 function render(){
   const rows=ALL.filter(inPeriod),ok=rows.filter(r=>r.ok),cd=calDays(rows);
@@ -157,7 +156,7 @@ function renderDays(){
   const map={};(byM[m]||[]).forEach(r=>map[r.d]=r);
   const days=[...Array(nd)].map((_,i)=>{const d=`${m}-${String(i+1).padStart(2,'0')}`;return map[d]||{d,k:0,p:0,f:0,c:0,ok:false,none:true}});
   const lab=(r,i)=>String(i+1);const ev=innerWidth<700?3:1;
-  bars('cDays',days.map((r,i)=>({v:r.k,label:lab(r,i),inc:!r.ok&&!r.none,color:r.k>1800?'--s2':'--s1',tip:r.none?`${i+1} · нет записи`:`${toD(r.d).toLocaleDateString('ru-RU',{day:'numeric',month:'short',weekday:'short'})} · <b>${num(r.k,0)} ккал</b><br>Б ${num(r.p,0)} · Ж ${num(r.f,0)} · У ${num(r.c,0)} г${r.ok?'':'<br>записан не полностью'}`})),
+  bars('cDays',days.map((r,i)=>({v:r.k,label:lab(r,i),inc:!r.ok&&!r.none,bg:!!trip(r.d),color:r.k>1800?'--s2':'--s1',tip:r.none?`${i+1} · ${trip(r.d)?trip(r.d)[2]+', калории не считались':'нет записи'}`:`${toD(r.d).toLocaleDateString('ru-RU',{day:'numeric',month:'short',weekday:'short'})} · <b>${num(r.k,0)} ккал</b><br>Б ${num(r.p,0)} · Ж ${num(r.f,0)} · У ${num(r.c,0)} г${r.ok?'':'<br>записан не полностью'}`})),
     {y0:0,y1:2400,step:600,goal:1600,goalLbl:'1600',labelEvery:ev,aria:'Калории по дням'});
   bars('cDayP',days.map((r,i)=>({v:r.p,label:String(i+1),color:r.p<100?'--s2':'--s1',inc:!r.ok&&!r.none,tip:r.none?'нет записи':`${i+1} · <b>${num(r.p,0)} г белка</b>`})),
     {w:520,h:180,y0:0,y1:150,step:50,goal:110,goalLbl:'110',labelEvery:5,aria:'Белок по дням'});
