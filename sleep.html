@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%2300897a%22/%3E%3Cpath d=%22M7 22l6-6 4 4 8-9%22 stroke=%22white%22 stroke-width=%223%22 fill=%22none%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=2026-12-17">
 </head>
 <body>
 <div class="wrap">
@@ -72,8 +72,8 @@
   <p class="foot">Данные: экспорт Apple Health от <span id="exp"></span>, стадии сна Apple Watch. Обновление: <code>python3 tools/build_health.py ~/Downloads/export.zip</code>. Это не медицинская рекомендация.</p>
 </div>
 
-<script src="data/sleep.js"></script>
-<script src="assets/charts.js"></script>
+<script src="data/sleep.js?v=2026-12-17"></script>
+<script src="assets/charts.js?v=2026-12-17"></script>
 <script>
 (function(){
 const ALL=window.SLEEP.map(r=>({d:r[0],t:r[1],deep:r[2],rem:r[3],aw:r[4],a:r[5],b:r[6]}));

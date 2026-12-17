@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%2300897a%22/%3E%3Cpath d=%22M7 22l6-6 4 4 8-9%22 stroke=%22white%22 stroke-width=%223%22 fill=%22none%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=2026-12-17">
 </head>
 <body>
 <div class="wrap">
@@ -74,8 +74,8 @@
   <p class="foot">Данные: экспорт Apple Health от 17.12.2026 (<code>python3 tools/build_health.py ~/Downloads/export.zip</code>) (шаги, активная энергия, тренировки). «Часы надеты» — день с базовым расходом от 1200 ккал и от 500 шагов. Это не медицинская рекомендация.</p>
 </div>
 
-<script src="data/steps.js"></script>
-<script src="assets/charts.js"></script>
+<script src="data/steps.js?v=2026-12-17"></script>
+<script src="assets/charts.js?v=2026-12-17"></script>
 <script>
 (function(){
 const ALL=window.STEPS.map(r=>({d:r[0],s:r[1],a:r[2],w:!!r[3],g:!!r[4]}));

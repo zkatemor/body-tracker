@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Собирает data/steps.js и data/sleep.js из экспорта Apple Health (export.zip или export.xml).
+"""Собирает data/steps.js, data/sleep.js и data/scale.js из экспорта Apple Health (export.zip или export.xml).
 
     python3 tools/build_health.py ~/Downloads/export.zip
 """
@@ -31,6 +31,7 @@ def main(path):
     basal = collections.defaultdict(float)
     gym = set()
     sleep = []  # (начало, конец, стадия)
+    scale = collections.defaultdict(dict)  # день -> {"w": (время, кг), "f": (время, %)}
     for _, e in ET.iterparse(source(path)):
         if e.tag == "Record":
             t, src = e.get("type"), e.get("sourceName") or ""
@@ -40,6 +41,11 @@ def main(path):
                 active[e.get("startDate")[:10]] += float(e.get("value"))
             elif t == "HKQuantityTypeIdentifierBasalEnergyBurned":
                 basal[e.get("startDate")[:10]] += float(e.get("value"))
+            elif t in ("HKQuantityTypeIdentifierBodyMass", "HKQuantityTypeIdentifierBodyFatPercentage"):
+                k, v = ("w", float(e.get("value"))) if t.endswith("BodyMass") else ("f", float(e.get("value")) * 100)
+                day, when = e.get("startDate")[:10], e.get("startDate")
+                if k not in scale[day] or when < scale[day][k][0]:  # первое взвешивание за день
+                    scale[day][k] = (when, v)
             elif t == "HKCategoryTypeIdentifierSleepAnalysis" and "Watch" in src:
                 st = STAGES.get(e.get("value").replace("HKCategoryValueSleepAnalysis", ""))
                 if st:
@@ -79,6 +85,8 @@ def main(path):
             nights[k] = n
     srows = [[k, round(n["total"]), round(n["deep"]), round(n["rem"]), round(n["awake"]),
               n["a"].strftime("%H:%M"), n["b"].strftime("%H:%M")] for k, n in sorted(nights.items())]
+    write("scale.js", "Весы (BodyMass в Здоровье), первое взвешивание за день: [дата, кг, % жира или null]", "SCALE",
+          [[k, round(v["w"][1], 1), round(v["f"][1], 1) if "f" in v else None] for k, v in sorted(scale.items()) if "w" in v])
     write("sleep.js", "Apple Watch: [утро, сон мин, глубокий мин, REM мин, пробуждения мин, заснула, проснулась]", "SLEEP", srows)
 
 

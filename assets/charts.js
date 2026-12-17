@@ -23,8 +23,8 @@ function lineChart(id,series,o){
   if(o.band){const[b0,b1,lab]=o.band;el('rect',{x:m.l,width:W-m.l-m.r,y:Y(b1),height:Y(b0)-Y(b1),fill:css('--good'),opacity:.1},svg);el('text',{x:m.l+6,y:Y(b1)+13,style:'fill:var(--good)'},svg).textContent=lab}
   series.forEach(s=>{
     const c=css(s.c);const d=s.pts.map((p,i)=>(i?'L':'M')+X(+p.d)+','+Y(p.v)).join('');
-    el('path',{d,fill:'none',stroke:c,'stroke-width':2,'stroke-linejoin':'round','stroke-dasharray':s.dash||''},svg);
-    s.pts.forEach((p,i)=>{if(s.noDots&&i)return;el('circle',{cx:X(+p.d),cy:Y(p.v),r:i===s.pts.length-1?5:3.5,fill:c,stroke:css('--panel'),'stroke-width':2},svg)});
+    if(!s.dotsOnly)el('path',{d,fill:'none',stroke:c,'stroke-width':2,'stroke-linejoin':'round','stroke-dasharray':s.dash||''},svg);
+    s.pts.forEach((p,i)=>{if(s.noDots&&i)return;el('circle',{cx:X(+p.d),cy:Y(p.v),r:s.dotsOnly?(i===s.pts.length-1?4:2.5):i===s.pts.length-1?5:3.5,fill:c,stroke:css('--panel'),'stroke-width':s.dotsOnly?1:2,opacity:s.dotsOnly?.8:1},svg)});
     const L=s.pts[s.pts.length-1];if(!s.noEnd)el('text',{x:X(+L.d)+9,y:Y(L.v)+4+(s.dy||0),class:'lbl'},svg).textContent=num(L.v,s.p??1)+(s.unit||'');
     if(s.first){const F=s.pts[0];el('text',{x:X(+F.d),y:Y(F.v)-10,class:'lbl','text-anchor':'start'},svg).textContent=num(F.v,s.p??1)+(s.unit||'')}
   });
